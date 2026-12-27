@@ -27,16 +27,17 @@ export default function handler(req, res) {
     
     const config = decodePayload(searchParams.get('data'));
     const svg = renderBannerSVG(config);
+    const svgBuffer = Buffer.from(svg, 'utf8');
 
     res.writeHead(200, {
       'Content-Type': 'image/svg+xml; charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
-      'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'public, max-age=60, s-maxage=60'
+      'Content-Length': svgBuffer.length,
+      'Cache-Control': 'public, max-age=3600',
+      'Access-Control-Allow-Origin': '*'
     });
-    res.end(svg);
+    res.end(svgBuffer);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Error en API banner: ' + (err && err.message ? err.message : String(err)));
+    res.end('Error: ' + (err && err.message ? err.message : String(err)));
   }
 }
