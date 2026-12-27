@@ -1,27 +1,21 @@
-export default function handler(req, res) {
+module.exports = function handler(req, res) {
+
   const WIDTH = 320;
   const HEIGHT = 240;
 
-  // ==========================================
-  // CONFIGURACIÓN POR DEFECTO
-  // ==========================================
   const DEFAULT_CONFIG = {
     bgBlack: '#0a0a0a',
     bgGray: '#4a4a4a',
     t1: 'TÍTULO PRINCIPAL',
-    align1: 'center', // 'left', 'center', 'right'
+    align1: 'center',
     color1: '#ffffff',
     t2: 'Subtítulo secundario',
-    align2: 'center', // 'left', 'center', 'right'
+    align2: 'center',
     color2: '#d4d4d4'
   };
 
-  // ==========================================
-  // PARSEO DE JSON / BASE64 DESDE ?data=
-  // ==========================================
   function parseConfig(rawData) {
     if (!rawData) return { ...DEFAULT_CONFIG };
-
     let parsed = {};
     try {
       parsed = JSON.parse(rawData);
@@ -51,7 +45,6 @@ export default function handler(req, res) {
     };
   }
 
-  // Evita inyección XML en colores
   function sanitizeColor(val, fallback) {
     if (typeof val === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim())) {
       return val.trim();
@@ -59,7 +52,6 @@ export default function handler(req, res) {
     return fallback;
   }
 
-  // Escapa caracteres especiales para XML/SVG válido
   function escapeXML(str) {
     return str
       .replace(/&/g, '&amp;')
@@ -71,11 +63,8 @@ export default function handler(req, res) {
 
   const CONFIG = parseConfig(req.query.data);
 
-  // ==========================================
-  // GENERACIÓN DE LA CUADRÍCULA ANIMADA
-  // ==========================================
   const CELL_SIZE = 40;
-  const LOOP_PERIOD = CELL_SIZE * 2; // 80px para mantener alternancia perfecta
+  const LOOP_PERIOD = CELL_SIZE * 2;
   let squaresSVG = '';
 
   for (let y = -LOOP_PERIOD; y < HEIGHT + LOOP_PERIOD; y += CELL_SIZE) {
@@ -89,22 +78,10 @@ export default function handler(req, res) {
       const cx = x + CELL_SIZE / 2;
       const cy = y + CELL_SIZE / 2;
 
-      squaresSVG += `
-        <rect x="${x}" y="${y}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${fill}" stroke="${stroke}" stroke-width="1">
-          <animateTransform
-            attributeName="transform"
-            type="rotate"
-            from="0 ${cx} ${cy}"
-            to="360 ${cx} ${cy}"
-            dur="4.2s"
-            repeatCount="indefinite" />
-        </rect>`;
+      squaresSVG += `<rect x="${x}" y="${y}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${fill}" stroke="${stroke}" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="4.2s" repeatCount="indefinite" /></rect>`;
     }
   }
 
-  // ==========================================
-  // CÁLCULO DE POSICIÓN Y TAMAÑO DE TEXTOS
-  // ==========================================
   const MARGIN_X = 16;
   const MAX_TEXT_WIDTH = WIDTH - MARGIN_X * 2;
 
@@ -114,7 +91,6 @@ export default function handler(req, res) {
     return { x: WIDTH / 2, anchor: 'middle' };
   }
 
-  // Estimación de ancho de fuente Arial Bold (factor ~0.58 por carácter)
   let primarySize = 64;
   if (CONFIG.t1.length > 0) {
     const estimatedWidth = CONFIG.t1.length * primarySize * 0.58;
@@ -136,9 +112,7 @@ export default function handler(req, res) {
     ? `<text x="${pos2.x}" y="${y2}" fill="${CONFIG.color2}" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="16px" text-anchor="${pos2.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t2)}</text>`
     : '';
 
-  // ==========================================
-  // ENSAMBLAJE DEL DOCUMENTO SVG FINAL
-  // ==========================================
+  // NAMESPACE OFICIAL OBLIGATORIO: http://w3.org
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://w3.org">
   <defs>
@@ -149,31 +123,19 @@ export default function handler(req, res) {
       <rect width="${WIDTH}" height="${HEIGHT}" />
     </clipPath>
   </defs>
-
-  <!-- Fondo base -->
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${CONFIG.bgBlack}" />
-
-  <!-- Grupo animado con desplazamiento diagonal infinito -->
   <g clip-path="url(#bounds)">
     <g>
-      <animateTransform
-        attributeName="transform"
-        type="translate"
-        from="0 0"
-        to="${LOOP_PERIOD} ${LOOP_PERIOD}"
-        dur="2.2s"
-        repeatCount="indefinite" />
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="${LOOP_PERIOD} ${LOOP_PERIOD}" dur="2.2s" repeatCount="indefinite" />
       ${squaresSVG}
     </g>
   </g>
-
-  <!-- Textos superpuestos -->
   ${text1SVG}
   ${text2SVG}
 </svg>`;
 
-  // Cabeceras obligatorias para que GitHub lo acepte como imagen dinámica
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
   res.status(200).send(svg);
 }
