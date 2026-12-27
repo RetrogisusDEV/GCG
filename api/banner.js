@@ -1,153 +1,42 @@
-export default (req, res) => {
+import { renderBannerSVG } from '../lib/renderer.js';
+
+function decodePayload(rawData) {
+  if (!rawData || typeof rawData !== 'string') return {};
+
   try {
-    const WIDTH = 320;
-    const HEIGHT = 240;
-
-    // Extraer el parámetro 'data' de forma segura
-    const queryIndex = (req.url || '').indexOf('?');
-    const searchParams = new URLSearchParams(queryIndex !== -1 ? req.url.slice(queryIndex) : '');
-    const rawData = searchParams.get('data');
-
-    const DEFAULT_CONFIG = {
-      bgBlack: '#0a0a0a',
-      bgGray: '#4a4a4a',
-      t1: 'TÍTULO PRINCIPAL',
-      align1: 'center',
-      color1: '#ffffff',
-      t2: 'Subtítulo secundario',
-      align2: 'center',
-      color2: '#d4d4d4'
-    };
-
-    const sanitizeColor = (val, fallback) => {
-      if (typeof val === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim())) {
-        return val.trim();
+    return JSON.parse(rawData);
+  } catch {
+    try {
+      let base64 = rawData.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) {
+        base64 += '=';
       }
-      return fallback;
-    };
-
-    const escapeXML = (str) => {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-    };
-
-    let parsed = {};
-    if (rawData) {
-      try {
-        parsed = JSON.parse(rawData);
-      } catch (e1) {
-        try {
-          const base64 = rawData.replace(/-/g, '+').replace(/_/g, '/');
-          const decoded = Buffer.from(base64, 'base64').toString('utf8');
-          parsed = JSON.parse(decoded);
-        } catch (e2) {
-          parsed = {};
-        }
-      }
+      const decoded = Buffer.from(base64, 'base64').toString('utf8');
+      return JSON.parse(decoded);
+    } catch {
+      return {};
     }
+  }
+}
 
-    const validAligns = ['left', 'center', 'right'];
-    const align1 = String(parsed.align1 || '').toLowerCase();
-    const align2 = String(parsed.align2 || '').toLowerCase();
+export default function handler(req, res) {
+  try {
+    const rawUrl = req.url || '';
+    const queryIndex = rawUrl.indexOf('?');
+    const searchParams = new URLSearchParams(queryIndex !== -1 ? rawUrl.slice(queryIndex) : '');
+    
+    const config = decodePayload(searchParams.get('data'));
+    const svg = renderBannerSVG(config);
 
-    const CONFIG = {
-      bgBlack: sanitizeColor(parsed.bgBlack, DEFAULT_CONFIG.bgBlack),
-      bgGray:  sanitizeColor(parsed.bgGray,  DEFAULT_CONFIG.bgGray),
-      t1:      parsed.t1 !== undefined ? String(parsed.t1) : DEFAULT_CONFIG.t1,
-      align1:  validAligns.includes(align1) ? align1 : DEFAULT_CONFIG.align1,
-      color1:  sanitizeColor(parsed.color1,  DEFAULT_CONFIG.color1),
-      t2:      parsed.t2 !== undefined ? String(parsed.t2) : DEFAULT_CONFIG.t2,
-      align2:  validAligns.includes(align2) ? align2 : DEFAULT_CONFIG.align2,
-      color2:  sanitizeColor(parsed.color2,  DEFAULT_CONFIG.color2)
-    };
-
-    const CELL_SIZE = 40;
-    const LOOP_PERIOD = CELL_SIZE * 2;
-    let squaresSVG = '';
-
-    for (let y = -LOOP_PERIOD; y < HEIGHT + LOOP_PERIOD; y += CELL_SIZE) {
-      for (let x = -LOOP_PERIOD; x < WIDTH + LOOP_PERIOD; x += CELL_SIZE) {
-        const col = Math.round(x / CELL_SIZE);
-        const row = Math.round(y / CELL_SIZE);
-        const isGray = Math.abs(col + row) % 2 === 0;
-
-        const fill = isGray ? CONFIG.bgBlack : CONFIG.bgBlack;
-        const stroke = isGray ? CONFIG.bgGray : CONFIG.bgGray;
-        const cx = x + CELL_SIZE / 2;
-        const cy = y + CELL_SIZE / 2;
-
-        squaresSVG += `<rect x="${x}" y="${y}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${fill}" stroke="${stroke}" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="4.2s" repeatCount="indefinite" /></rect>`;
-      }
-    }
-
-    const MARGIN_X = 16;
-    const MAX_TEXT_WIDTH = WIDTH - MARGIN_X * 2;
-
-    const getTextAnchor = (align) => {
-      if (align === 'left') return { x: MARGIN_X, anchor: 'start' };
-      if (align === 'right') return { x: WIDTH - MARGIN_X, anchor: 'end' };
-      return { x: WIDTH / 2, anchor: 'middle' };
-    };
-
-    let primarySize = 64;
-    if (CONFIG.t1.length > 0) {
-      const estimatedWidth = CONFIG.t1.length * primarySize * 0.58;
-      if (estimatedWidth > MAX_TEXT_WIDTH) {
-        primarySize = Math.max(12, Math.floor(MAX_TEXT_WIDTH / (CONFIG.t1.length * 0.58)));
-      }
-    }
-
-    const pos1 = getTextAnchor(CONFIG.align1);
-    const pos2 = getTextAnchor(CONFIG.align2);
-    const y1 = CONFIG.t2 ? (HEIGHT / 2) - 12 : (HEIGHT / 2);
-    const y2 = y1 + (primarySize / 2) + 18;
-
-    const text1SVG = CONFIG.t1
-      ? `<text x="${pos1.x}" y="${y1}" fill="${CONFIG.color1}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${primarySize}px" text-anchor="${pos1.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t1)}</text>`
-      : '';
-
-    const text2SVG = CONFIG.t2
-      ? `<text x="${pos2.x}" y="${y2}" fill="${CONFIG.color2}" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="16px" text-anchor="${pos2.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t2)}</text>`
-      : '';
-
-    // Construcción segura del namespace oficial W3C para evitar recortes al copiar
-    const ns = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
-
-    const svg = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="${ns}">`,
-      '  <defs>',
-      '    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">',
-      '      <feDropShadow dx="2" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.95" />',
-      '    </filter>',
-      '    <clipPath id="bounds">',
-      `      <rect width="${WIDTH}" height="${HEIGHT}" />`,
-      '    </clipPath>',
-      '  </defs>',
-      `  <rect width="${WIDTH}" height="${HEIGHT}" fill="${CONFIG.bgBlack}" />`,
-      '  <g clip-path="url(#bounds)">',
-      '    <g>',
-      `      <animateTransform attributeName="transform" type="translate" from="0 0" to="${LOOP_PERIOD} ${LOOP_PERIOD}" dur="2.2s" repeatCount="indefinite" />`,
-      `      ${squaresSVG}`,
-      '    </g>',
-      '  </g>',
-      `  ${text1SVG}`,
-      `  ${text2SVG}`,
-      '</svg>'
-    ].join('\n');
-
-    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-    res.statusCode = 200;
+    res.writeHead(200, {
+      'Content-Type': 'image/svg+xml; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'public, max-age=60, s-maxage=60'
+    });
     res.end(svg);
   } catch (err) {
-    res.statusCode = 500;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('Error interno: ' + (err && err.stack ? err.stack : String(err)));
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Error en API banner: ' + (err && err.message ? err.message : String(err)));
   }
-};
+}

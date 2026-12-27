@@ -90,7 +90,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .svg-frame {
@@ -102,11 +102,22 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      position: relative;
     }
+
+    .status-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      width: 100%;
+      text-align: right;
+    }
+
+    .status-badge.err { color: #f87171; }
+    .status-badge.ok { color: #4ade80; }
 
     textarea {
       width: 100%;
-      height: 78px;
+      height: 82px;
       background: #0d0d0d;
       border: 1px solid var(--border);
       color: #a3e635;
@@ -142,7 +153,7 @@
       <h2>Texto Principal</h2>
       <div class="field">
         <label for="t1">Contenido</label>
-        <input type="text" id="t1" value="TÍTULO PRINCIPAL">
+        <input type="text" id="t1" value="TÍTULO PRINCIPAL" maxlength="80">
       </div>
       <div class="grid-2">
         <div class="field">
@@ -165,7 +176,7 @@
       <h2>Texto Secundario</h2>
       <div class="field">
         <label for="t2">Contenido</label>
-        <input type="text" id="t2" value="Subtítulo secundario">
+        <input type="text" id="t2" value="Subtítulo secundario" maxlength="120">
       </div>
       <div class="grid-2">
         <div class="field">
@@ -205,9 +216,11 @@
     </div>
 
     <div class="card preview-box">
-      <div style="width:100%">
-        <h2 style="margin-top:0">Vista Previa en Vivo</h2>
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0">Vista Previa</h2>
+        <span id="status" class="status-badge">Cargando...</span>
       </div>
+
       <div class="svg-frame">
         <img id="preview-img" width="320" height="240" alt="Vista previa SVG">
       </div>
@@ -226,13 +239,27 @@
     const previewImg = document.getElementById('preview-img');
     const mdOutput = document.getElementById('md-output');
     const copyBtn = document.getElementById('copy-btn');
+    const statusEl = document.getElementById('status');
 
     function encodeData(obj) {
       const json = JSON.stringify(obj);
       const bytes = new TextEncoder().encode(json);
-      const binString = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('');
+      let binString = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
       return btoa(binString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
+
+    previewImg.onload = () => {
+      statusEl.textContent = 'SVG activo';
+      statusEl.className = 'status-badge ok';
+    };
+
+    previewImg.onerror = () => {
+      statusEl.textContent = 'Error al cargar /api/banner';
+      statusEl.className = 'status-badge err';
+    };
 
     function updateBanner() {
       const config = {};
@@ -244,7 +271,11 @@
       });
 
       const encoded = encodeData(config);
-      const svgUrl = `${window.location.origin}/api/banner?data=${encoded}`;
+      const baseOrigin = window.location.origin === 'null' ? 'https://vercel.app' : window.location.origin;
+      const svgUrl = `${baseOrigin}/api/banner?data=${encoded}`;
+
+      statusEl.textContent = 'Actualizando...';
+      statusEl.className = 'status-badge';
 
       previewImg.src = svgUrl;
       mdOutput.value = `![${config.t1 || 'Banner'}](${svgUrl})`;
@@ -254,12 +285,17 @@
     fields.forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         clearTimeout(timer);
-        timer = setTimeout(updateBanner, 180);
+        timer = setTimeout(updateBanner, 200);
       });
     });
 
     copyBtn.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(mdOutput.value);
+      try {
+        await navigator.clipboard.writeText(mdOutput.value);
+      } catch (e) {
+        mdOutput.select();
+        document.execCommand('copy');
+      }
       copyBtn.textContent = '¡Copiado al portapapeles!';
       copyBtn.classList.add('copied');
       setTimeout(() => {
