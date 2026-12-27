@@ -75,8 +75,8 @@ export default (req, res) => {
         const row = Math.round(y / CELL_SIZE);
         const isGray = Math.abs(col + row) % 2 === 0;
 
-        const fill = isGray ? CONFIG.bgGray : CONFIG.bgBlack;
-        const stroke = isGray ? CONFIG.bgBlack : CONFIG.bgGray;
+        const fill = isGray ? CONFIG.bgBlack : CONFIG.bgBlack;
+        const stroke = isGray ? CONFIG.bgGray : CONFIG.bgGray;
         const cx = x + CELL_SIZE / 2;
         const cy = y + CELL_SIZE / 2;
 

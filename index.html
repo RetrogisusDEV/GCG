@@ -244,7 +244,7 @@
       });
 
       const encoded = encodeData(config);
-      const svgUrl = `${window.location.origin}/banner.svg?data=${encoded}`;
+      const svgUrl = `${window.location.origin}/banner?data=${encoded}`;
 
       previewImg.src = svgUrl;
       mdOutput.value = `![${config.t1 || 'Banner'}](${svgUrl})`;
