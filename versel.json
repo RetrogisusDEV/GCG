@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/banner.svg",
+      "destination": "/api/banner"
+    }
+  ]
+}
