@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador de Banner SVG Animado para README.md</title>
+  <title>Generador Cover Para Github</title>
   <style>
     :root {
       --bg: #0a0a0a;
       --panel: #141414;
+      --subpanel: #0d0d0d;
       --border: #2a2a2a;
       --text: #f0f0f0;
       --muted: #888888;
       --accent: #ffffff;
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
 
     body {
       margin: 0;
@@ -27,14 +31,16 @@
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 1040px;
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 420px 1fr;
       gap: 24px;
     }
 
-    @media (max-width: 760px) {
-      .container { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
@@ -44,8 +50,18 @@
       padding: 20px;
     }
 
-    h1 { font-size: 1.2rem; margin: 0 0 16px 0; }
-    h2 { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 16px 0 10px 0; }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0 0 16px 0;
+    }
+
+    h2 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 18px 0 10px 0;
+    }
 
     .grid-2 {
       display: grid;
@@ -53,11 +69,23 @@
       gap: 12px;
     }
 
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    label { font-size: 0.82rem; color: var(--muted); }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
 
-    input[type="text"], select {
-      background: #0d0d0d;
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="text"],
+    select {
+      background: var(--subpanel);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 10px;
@@ -65,11 +93,17 @@
       font-size: 0.9rem;
     }
 
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
     .color-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #0d0d0d;
+      background: var(--subpanel);
       border: 1px solid var(--border);
       padding: 4px 8px;
       border-radius: 6px;
@@ -84,41 +118,113 @@
       padding: 0;
     }
 
-    .color-hex { font-family: monospace; font-size: 0.85rem; color: var(--muted); }
+    .color-hex {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .text-block {
+      background: #101010;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .text-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: 1px solid #3f1d1d;
+      color: #f87171;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      width: auto;
+    }
+
+    .btn-remove:hover {
+      background: #2a1212;
+    }
+
+    .btn-add {
+      background: #1e1e1e;
+      color: var(--text);
+      border: 1px dashed var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .btn-add:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-add:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
 
     .preview-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      height: fit-content;
+      position: sticky;
+      top: 24px;
     }
 
     .svg-frame {
-      width: 320px;
-      height: 240px;
+      width: 100%;
+      min-height: 240px;
       border: 1px solid var(--border);
-      background: #000;
+      background: #050505;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      position: relative;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .svg-frame img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
     }
 
     .status-badge {
       font-size: 0.78rem;
       color: var(--muted);
-      width: 100%;
-      text-align: right;
     }
 
-    .status-badge.err { color: #f87171; }
-    .status-badge.ok { color: #4ade80; }
+    .status-badge.err {
+      color: #f87171;
+    }
+
+    .status-badge.ok {
+      color: #4ade80;
+    }
 
     textarea {
       width: 100%;
       height: 82px;
-      background: #0d0d0d;
+      background: var(--subpanel);
       border: 1px solid var(--border);
       color: #a3e635;
       font-family: monospace;
@@ -128,7 +234,7 @@
       resize: none;
     }
 
-    button {
+    .btn-primary {
       width: 100%;
       padding: 10px;
       background: var(--accent);
@@ -140,63 +246,79 @@
       transition: opacity 0.15s;
     }
 
-    button:hover { opacity: 0.9; }
-    button.copied { background: #4ade80; }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary.copied {
+      background: #4ade80;
+    }
   </style>
 </head>
 <body>
 
   <div class="container">
     <div class="card">
-      <h1>Configurar Banner SVG (320×240)</h1>
+      <h1 id="main-title">Configurar Banner SVG (320×240)</h1>
 
-      <h2>Texto Principal</h2>
-      <div class="field">
-        <label for="t1">Contenido</label>
-        <input type="text" id="t1" value="TÍTULO PRINCIPAL" maxlength="80">
-      </div>
+      <h2>Dimensiones y Geometría</h2>
       <div class="grid-2">
         <div class="field">
-          <label for="align1">Alineación</label>
-          <select id="align1">
-            <option value="left">Izquierda (left)</option>
-            <option value="center" selected>Centro (center)</option>
-            <option value="right">Derecha (right)</option>
+          <label for="ar">Aspect Ratio (AR)</label>
+          <select id="ar">
+            <option value="4:3" selected>4:3 (320×240 - Default)</option>
+            <option value="16:9">16:9 (480×270)</option>
+            <option value="21:9">21:9 (630×270)</option>
+            <option value="3:1">3:1 (600×200 - GitHub)</option>
+            <option value="1:1">1:1 (320×320)</option>
+            <option value="16:10">16:10 (384×240)</option>
           </select>
         </div>
         <div class="field">
-          <label for="color1">Color texto</label>
-          <div class="color-row">
-            <input type="color" id="color1" value="#ffffff">
-            <span class="color-hex" id="hex-color1">#ffffff</span>
-          </div>
+          <label for="pattern">Patrón de figuras</label>
+          <select id="pattern">
+            <option value="squares" selected>Cuadrados</option>
+            <option value="triangles">Triángulos</option>
+            <option value="diamonds">Rombos</option>
+            <option value="hexagons">Hexágonos</option>
+            <option value="stripes">Bandas diagonales</option>
+          </select>
         </div>
       </div>
 
-      <h2>Texto Secundario</h2>
-      <div class="field">
-        <label for="t2">Contenido</label>
-        <input type="text" id="t2" value="Subtítulo secundario" maxlength="120">
-      </div>
       <div class="grid-2">
         <div class="field">
-          <label for="align2">Alineación</label>
-          <select id="align2">
-            <option value="left">Izquierda (left)</option>
-            <option value="center" selected>Centro (center)</option>
-            <option value="right">Derecha (right)</option>
+          <label for="moveSpeed">Velocidad fondo <span id="moveSpeed-val">1.0x</span></label>
+          <input type="range" id="moveSpeed" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+        <div class="field">
+          <label for="rotSpeed">Velocidad rotación <span id="rotSpeed-val">1.0x</span></label>
+          <input type="range" id="rotSpeed" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="shapeDir">Rotación de figuras</label>
+          <select id="shapeDir">
+            <option value="cw" selected>Sentido horario (CW)</option>
+            <option value="ccw">Antihorario (CCW)</option>
+            <option value="none">Sin rotación</option>
           </select>
         </div>
         <div class="field">
-          <label for="color2">Color texto</label>
-          <div class="color-row">
-            <input type="color" id="color2" value="#d4d4d4">
-            <span class="color-hex" id="hex-color2">#d4d4d4</span>
-          </div>
+          <label for="moveDir">Dirección de fondo</label>
+          <select id="moveDir">
+            <option value="down-right" selected>Diagonal abajo-derecha</option>
+            <option value="down-left">Diagonal abajo-izquierda</option>
+            <option value="up-right">Diagonal arriba-derecha</option>
+            <option value="up-left">Diagonal arriba-izquierda</option>
+            <option value="none">Fondo fijo</option>
+          </select>
         </div>
       </div>
 
-      <h2>Colores del Fondo Animado</h2>
+      <h2>Colores del Fondo (2 Tonos)</h2>
       <div class="grid-2">
         <div class="field">
           <label for="bgBlack">Tono 1 (Oscuro)</label>
@@ -213,6 +335,10 @@
           </div>
         </div>
       </div>
+
+      <h2>Textos (De 2 a 5 líneas)</h2>
+      <div id="texts-container"></div>
+      <button type="button" id="add-text-btn" class="btn-add">+ Agregar otro texto (2/5)</button>
     </div>
 
     <div class="card preview-box">
@@ -230,16 +356,43 @@
         <textarea id="md-output" readonly></textarea>
       </div>
 
-      <button id="copy-btn">Copiar Markdown</button>
+      <button type="button" id="copy-btn" class="btn-primary">Copiar Markdown</button>
     </div>
   </div>
 
   <script>
-    const fields = ['t1', 'align1', 'color1', 't2', 'align2', 'color2', 'bgBlack', 'bgGray'];
+    const AR_DIMENSIONS = {
+      '4:3':   { width: 320, height: 240 },
+      '16:9':  { width: 480, height: 270 },
+      '21:9':  { width: 630, height: 270 },
+      '3:1':   { width: 600, height: 200 },
+      '1:1':   { width: 320, height: 320 },
+      '16:10': { width: 384, height: 240 }
+    };
+
+    const baseFields = ['ar', 'pattern', 'moveSpeed', 'rotSpeed', 'shapeDir', 'moveDir', 'bgBlack', 'bgGray'];
+
     const previewImg = document.getElementById('preview-img');
     const mdOutput = document.getElementById('md-output');
     const copyBtn = document.getElementById('copy-btn');
     const statusEl = document.getElementById('status');
+    const moveSpeedValEl = document.getElementById('moveSpeed-val');
+    const rotSpeedValEl = document.getElementById('rotSpeed-val');
+    const mainTitleEl = document.getElementById('main-title');
+    const textsContainer = document.getElementById('texts-container');
+    const addTextBtn = document.getElementById('add-text-btn');
+
+    let textItems = [
+      { text: 'TÍTULO PRINCIPAL', align: 'center', color: '#ffffff' },
+      { text: 'Subtítulo secundario', align: 'center', color: '#d4d4d4' }
+    ];
+
+    let timer;
+
+    function scheduleUpdate() {
+      clearTimeout(timer);
+      timer = setTimeout(updateBanner, 180);
+    }
 
     function encodeData(obj) {
       const json = JSON.stringify(obj);
@@ -250,6 +403,113 @@
       }
       return btoa(binString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
+
+    function renderTextInputs() {
+      textsContainer.replaceChildren();
+
+      textItems.forEach((item, index) => {
+        const block = document.createElement('div');
+        block.className = 'text-block';
+
+        const header = document.createElement('div');
+        header.className = 'text-block-header';
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = index === 0 ? 'Texto 1 (Principal)' : `Texto ${index + 1}`;
+        header.appendChild(titleSpan);
+
+        if (textItems.length > 2) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-remove';
+          rmBtn.textContent = 'Eliminar';
+          rmBtn.addEventListener('click', () => {
+            textItems.splice(index, 1);
+            renderTextInputs();
+            scheduleUpdate();
+          });
+          header.appendChild(rmBtn);
+        }
+
+        const inputField = document.createElement('div');
+        inputField.className = 'field';
+        const textInput = document.createElement('input');
+        textInput.type = 'text';
+        textInput.value = item.text;
+        textInput.maxLength = 80;
+        textInput.placeholder = 'Escribe aquí...';
+        textInput.addEventListener('input', (e) => {
+          textItems[index].text = e.target.value;
+          scheduleUpdate();
+        });
+        inputField.appendChild(textInput);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid-2';
+
+        const alignField = document.createElement('div');
+        alignField.className = 'field';
+        const alignLabel = document.createElement('label');
+        alignLabel.textContent = 'Alineación';
+        const alignSelect = document.createElement('select');
+        [
+          ['left', 'Izquierda (left)'],
+          ['center', 'Centro (center)'],
+          ['right', 'Derecha (right)']
+        ].forEach(([val, label]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = label;
+          opt.selected = item.align === val;
+          alignSelect.appendChild(opt);
+        });
+        alignSelect.addEventListener('change', (e) => {
+          textItems[index].align = e.target.value;
+          scheduleUpdate();
+        });
+        alignField.append(alignLabel, alignSelect);
+
+        const colorField = document.createElement('div');
+        colorField.className = 'field';
+        const colorLabel = document.createElement('label');
+        colorLabel.textContent = 'Color';
+        const colorRow = document.createElement('div');
+        colorRow.className = 'color-row';
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = item.color;
+        const hexSpan = document.createElement('span');
+        hexSpan.className = 'color-hex';
+        hexSpan.textContent = item.color;
+        colorInput.addEventListener('input', (e) => {
+          textItems[index].color = e.target.value;
+          hexSpan.textContent = e.target.value;
+          scheduleUpdate();
+        });
+        colorRow.append(colorInput, hexSpan);
+        colorField.append(colorLabel, colorRow);
+
+        grid.append(alignField, colorField);
+        block.append(header, inputField, grid);
+        textsContainer.appendChild(block);
+      });
+
+      addTextBtn.disabled = textItems.length >= 5;
+      addTextBtn.textContent = textItems.length >= 5
+        ? 'Límite alcanzado (5 textos)'
+        : `+ Agregar otro texto (${textItems.length}/5)`;
+    }
+
+    addTextBtn.addEventListener('click', () => {
+      if (textItems.length < 5) {
+        textItems.push({
+          text: `Línea adicional ${textItems.length + 1}`,
+          align: 'center',
+          color: '#a3a3a3'
+        });
+        renderTextInputs();
+        scheduleUpdate();
+      }
+    });
 
     previewImg.onload = () => {
       statusEl.textContent = 'SVG activo';
@@ -263,30 +523,36 @@
 
     function updateBanner() {
       const config = {};
-      fields.forEach(id => {
+      baseFields.forEach(id => {
         const el = document.getElementById(id);
-        config[id] = el.value;
+        config[id] = (id === 'moveSpeed' || id === 'rotSpeed') ? parseFloat(el.value) : el.value;
         const hexLabel = document.getElementById('hex-' + id);
         if (hexLabel) hexLabel.textContent = el.value;
       });
 
+      const dims = AR_DIMENSIONS[config.ar] || AR_DIMENSIONS['4:3'];
+      previewImg.width = dims.width;
+      previewImg.height = dims.height;
+      mainTitleEl.textContent = `Configurar Banner SVG (${dims.width}×${dims.height})`;
+      moveSpeedValEl.textContent = config.moveSpeed.toFixed(1) + 'x';
+      rotSpeedValEl.textContent = config.rotSpeed.toFixed(1) + 'x';
+
+      config.texts = textItems;
+
       const encoded = encodeData(config);
-      const baseOrigin = window.location.origin === 'null' ? 'https://vercel.app' : window.location.origin;
+      const baseOrigin = window.location.origin === 'null' ? '' : window.location.origin;
       const svgUrl = `${baseOrigin}/api/banner?data=${encoded}`;
 
       statusEl.textContent = 'Actualizando...';
       statusEl.className = 'status-badge';
-
       previewImg.src = svgUrl;
-      mdOutput.value = `![${config.t1 || 'Banner'}](${svgUrl})`;
+
+      const altText = (textItems[0] && textItems[0].text) ? textItems[0].text : 'Banner';
+      mdOutput.value = `![${altText}](${svgUrl})`;
     }
 
-    let timer;
-    fields.forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(updateBanner, 200);
-      });
+    baseFields.forEach(id => {
+      document.getElementById(id).addEventListener('input', scheduleUpdate);
     });
 
     copyBtn.addEventListener('click', async () => {
@@ -304,6 +570,7 @@
       }, 2000);
     });
 
+    renderTextInputs();
     updateBanner();
   </script>
 
