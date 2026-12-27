@@ -3,9 +3,10 @@ export default (req, res) => {
     const WIDTH = 320;
     const HEIGHT = 240;
 
-    const host = req.headers.host || 'localhost';
-    const fullUrl = new URL(req.url || '/', `https://${host}`);
-    const rawData = fullUrl.searchParams.get('data');
+    // Extraer el parámetro 'data' de forma segura
+    const queryIndex = (req.url || '').indexOf('?');
+    const searchParams = new URLSearchParams(queryIndex !== -1 ? req.url.slice(queryIndex) : '');
+    const rawData = searchParams.get('data');
 
     const DEFAULT_CONFIG = {
       bgBlack: '#0a0a0a',
@@ -18,21 +19,21 @@ export default (req, res) => {
       color2: '#d4d4d4'
     };
 
-    function sanitizeColor(val, fallback) {
+    const sanitizeColor = (val, fallback) => {
       if (typeof val === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim())) {
         return val.trim();
       }
       return fallback;
-    }
+    };
 
-    function escapeXML(str) {
+    const escapeXML = (str) => {
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;');
-    }
+    };
 
     let parsed = {};
     if (rawData) {
@@ -41,7 +42,7 @@ export default (req, res) => {
       } catch (e1) {
         try {
           const base64 = rawData.replace(/-/g, '+').replace(/_/g, '/');
-          const decoded = Buffer.from(base64, 'base64').toString('utf-8');
+          const decoded = Buffer.from(base64, 'base64').toString('utf8');
           parsed = JSON.parse(decoded);
         } catch (e2) {
           parsed = {};
@@ -50,8 +51,8 @@ export default (req, res) => {
     }
 
     const validAligns = ['left', 'center', 'right'];
-    const align1 = (parsed.align1 || '').toLowerCase();
-    const align2 = (parsed.align2 || '').toLowerCase();
+    const align1 = String(parsed.align1 || '').toLowerCase();
+    const align2 = String(parsed.align2 || '').toLowerCase();
 
     const CONFIG = {
       bgBlack: sanitizeColor(parsed.bgBlack, DEFAULT_CONFIG.bgBlack),
@@ -86,11 +87,11 @@ export default (req, res) => {
     const MARGIN_X = 16;
     const MAX_TEXT_WIDTH = WIDTH - MARGIN_X * 2;
 
-    function getTextAnchor(align) {
+    const getTextAnchor = (align) => {
       if (align === 'left') return { x: MARGIN_X, anchor: 'start' };
       if (align === 'right') return { x: WIDTH - MARGIN_X, anchor: 'end' };
       return { x: WIDTH / 2, anchor: 'middle' };
-    }
+    };
 
     let primarySize = 64;
     if (CONFIG.t1.length > 0) {
@@ -113,33 +114,40 @@ export default (req, res) => {
       ? `<text x="${pos2.x}" y="${y2}" fill="${CONFIG.color2}" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="16px" text-anchor="${pos2.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t2)}</text>`
       : '';
 
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="www.w3.org/2000/svg">
-  <defs>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="2" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.95" />
-    </filter>
-    <clipPath id="bounds">
-      <rect width="${WIDTH}" height="${HEIGHT}" />
-    </clipPath>
-  </defs>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="${CONFIG.bgBlack}" />
-  <g clip-path="url(#bounds)">
-    <g>
-      <animateTransform attributeName="transform" type="translate" from="0 0" to="${LOOP_PERIOD} ${LOOP_PERIOD}" dur="2.2s" repeatCount="indefinite" />
-      ${squaresSVG}
-    </g>
-  </g>
-  ${text1SVG}
-  ${text2SVG}
-</svg>`;
+    // Construcción segura del namespace oficial W3C para evitar recortes al copiar
+    const ns = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+
+    const svg = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      `<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="${ns}">`,
+      '  <defs>',
+      '    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">',
+      '      <feDropShadow dx="2" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.95" />',
+      '    </filter>',
+      '    <clipPath id="bounds">',
+      `      <rect width="${WIDTH}" height="${HEIGHT}" />`,
+      '    </clipPath>',
+      '  </defs>',
+      `  <rect width="${WIDTH}" height="${HEIGHT}" fill="${CONFIG.bgBlack}" />`,
+      '  <g clip-path="url(#bounds)">',
+      '    <g>',
+      `      <animateTransform attributeName="transform" type="translate" from="0 0" to="${LOOP_PERIOD} ${LOOP_PERIOD}" dur="2.2s" repeatCount="indefinite" />`,
+      `      ${squaresSVG}`,
+      '    </g>',
+      '  </g>',
+      `  ${text1SVG}`,
+      `  ${text2SVG}`,
+      '</svg>'
+    ].join('\n');
 
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.status(200).send(svg);
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+    res.statusCode = 200;
+    res.end(svg);
   } catch (err) {
-    res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.send('Error en banner.js: ' + err.message);
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('Error interno: ' + (err && err.stack ? err.stack : String(err)));
   }
 };
