@@ -1,4 +1,4 @@
-module.exports = function handler(req, res) {
+export default (req, res) => {
   try {
     const WIDTH = 320;
     const HEIGHT = 240;
