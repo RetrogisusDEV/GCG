@@ -1,2 +1,5 @@
-# GCG-GithubCoverGenerator-
+# GCG (GithubCoverGenerator)
+
 Covers para perfiles de github que se me ocurrio en una fiebre por fumar piedra
+
+![GCG](https://gcg-izb3ioec6-tearm2.vercel.app/api/banner?data=eyJ0MSI6IkdDRyIsImFsaWduMSI6ImNlbnRlciIsImNvbG9yMSI6IiNmZmZmZmYiLCJ0MiI6IkNvdmVycyBhbmltYWRvcyBwYXJhIHR1IHBlcmZpbGVzIG8gcHJveWVjdG9zIiwiYWxpZ24yIjoiY2VudGVyIiwiY29sb3IyIjoiIzUzYzFmOSIsImJnQmxhY2siOiIjMGEwYTBhIiwiYmdHcmF5IjoiIzAwMDAwMCJ9)
