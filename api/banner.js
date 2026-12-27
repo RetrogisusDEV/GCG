@@ -1,31 +1,51 @@
 module.exports = function handler(req, res) {
+  try {
+    const WIDTH = 320;
+    const HEIGHT = 240;
 
-  const WIDTH = 320;
-  const HEIGHT = 240;
+    const host = req.headers.host || 'localhost';
+    const fullUrl = new URL(req.url || '/', `https://${host}`);
+    const rawData = fullUrl.searchParams.get('data');
 
-  const DEFAULT_CONFIG = {
-    bgBlack: '#0a0a0a',
-    bgGray: '#4a4a4a',
-    t1: 'TÍTULO PRINCIPAL',
-    align1: 'center',
-    color1: '#ffffff',
-    t2: 'Subtítulo secundario',
-    align2: 'center',
-    color2: '#d4d4d4'
-  };
+    const DEFAULT_CONFIG = {
+      bgBlack: '#0a0a0a',
+      bgGray: '#4a4a4a',
+      t1: 'TÍTULO PRINCIPAL',
+      align1: 'center',
+      color1: '#ffffff',
+      t2: 'Subtítulo secundario',
+      align2: 'center',
+      color2: '#d4d4d4'
+    };
 
-  function parseConfig(rawData) {
-    if (!rawData) return { ...DEFAULT_CONFIG };
+    function sanitizeColor(val, fallback) {
+      if (typeof val === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim())) {
+        return val.trim();
+      }
+      return fallback;
+    }
+
+    function escapeXML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
     let parsed = {};
-    try {
-      parsed = JSON.parse(rawData);
-    } catch (e1) {
+    if (rawData) {
       try {
-        const base64 = rawData.replace(/-/g, '+').replace(/_/g, '/');
-        const decoded = Buffer.from(base64, 'base64').toString('utf-8');
-        parsed = JSON.parse(decoded);
-      } catch (e2) {
-        return { ...DEFAULT_CONFIG };
+        parsed = JSON.parse(rawData);
+      } catch (e1) {
+        try {
+          const base64 = rawData.replace(/-/g, '+').replace(/_/g, '/');
+          const decoded = Buffer.from(base64, 'base64').toString('utf-8');
+          parsed = JSON.parse(decoded);
+        } catch (e2) {
+          parsed = {};
+        }
       }
     }
 
@@ -33,7 +53,7 @@ module.exports = function handler(req, res) {
     const align1 = (parsed.align1 || '').toLowerCase();
     const align2 = (parsed.align2 || '').toLowerCase();
 
-    return {
+    const CONFIG = {
       bgBlack: sanitizeColor(parsed.bgBlack, DEFAULT_CONFIG.bgBlack),
       bgGray:  sanitizeColor(parsed.bgGray,  DEFAULT_CONFIG.bgGray),
       t1:      parsed.t1 !== undefined ? String(parsed.t1) : DEFAULT_CONFIG.t1,
@@ -43,77 +63,57 @@ module.exports = function handler(req, res) {
       align2:  validAligns.includes(align2) ? align2 : DEFAULT_CONFIG.align2,
       color2:  sanitizeColor(parsed.color2,  DEFAULT_CONFIG.color2)
     };
-  }
 
-  function sanitizeColor(val, fallback) {
-    if (typeof val === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim())) {
-      return val.trim();
+    const CELL_SIZE = 40;
+    const LOOP_PERIOD = CELL_SIZE * 2;
+    let squaresSVG = '';
+
+    for (let y = -LOOP_PERIOD; y < HEIGHT + LOOP_PERIOD; y += CELL_SIZE) {
+      for (let x = -LOOP_PERIOD; x < WIDTH + LOOP_PERIOD; x += CELL_SIZE) {
+        const col = Math.round(x / CELL_SIZE);
+        const row = Math.round(y / CELL_SIZE);
+        const isGray = Math.abs(col + row) % 2 === 0;
+
+        const fill = isGray ? CONFIG.bgGray : CONFIG.bgBlack;
+        const stroke = isGray ? CONFIG.bgBlack : CONFIG.bgGray;
+        const cx = x + CELL_SIZE / 2;
+        const cy = y + CELL_SIZE / 2;
+
+        squaresSVG += `<rect x="${x}" y="${y}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${fill}" stroke="${stroke}" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="4.2s" repeatCount="indefinite" /></rect>`;
+      }
     }
-    return fallback;
-  }
 
-  function escapeXML(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
-  }
+    const MARGIN_X = 16;
+    const MAX_TEXT_WIDTH = WIDTH - MARGIN_X * 2;
 
-  const CONFIG = parseConfig(req.query.data);
-
-  const CELL_SIZE = 40;
-  const LOOP_PERIOD = CELL_SIZE * 2;
-  let squaresSVG = '';
-
-  for (let y = -LOOP_PERIOD; y < HEIGHT + LOOP_PERIOD; y += CELL_SIZE) {
-    for (let x = -LOOP_PERIOD; x < WIDTH + LOOP_PERIOD; x += CELL_SIZE) {
-      const col = Math.round(x / CELL_SIZE);
-      const row = Math.round(y / CELL_SIZE);
-      const isGray = Math.abs(col + row) % 2 === 0;
-
-      const fill = isGray ? CONFIG.bgGray : CONFIG.bgBlack;
-      const stroke = isGray ? CONFIG.bgBlack : CONFIG.bgGray;
-      const cx = x + CELL_SIZE / 2;
-      const cy = y + CELL_SIZE / 2;
-
-      squaresSVG += `<rect x="${x}" y="${y}" width="${CELL_SIZE}" height="${CELL_SIZE}" fill="${fill}" stroke="${stroke}" stroke-width="1"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="4.2s" repeatCount="indefinite" /></rect>`;
+    function getTextAnchor(align) {
+      if (align === 'left') return { x: MARGIN_X, anchor: 'start' };
+      if (align === 'right') return { x: WIDTH - MARGIN_X, anchor: 'end' };
+      return { x: WIDTH / 2, anchor: 'middle' };
     }
-  }
 
-  const MARGIN_X = 16;
-  const MAX_TEXT_WIDTH = WIDTH - MARGIN_X * 2;
-
-  function getTextAnchor(align) {
-    if (align === 'left') return { x: MARGIN_X, anchor: 'start' };
-    if (align === 'right') return { x: WIDTH - MARGIN_X, anchor: 'end' };
-    return { x: WIDTH / 2, anchor: 'middle' };
-  }
-
-  let primarySize = 64;
-  if (CONFIG.t1.length > 0) {
-    const estimatedWidth = CONFIG.t1.length * primarySize * 0.58;
-    if (estimatedWidth > MAX_TEXT_WIDTH) {
-      primarySize = Math.max(12, Math.floor(MAX_TEXT_WIDTH / (CONFIG.t1.length * 0.58)));
+    let primarySize = 64;
+    if (CONFIG.t1.length > 0) {
+      const estimatedWidth = CONFIG.t1.length * primarySize * 0.58;
+      if (estimatedWidth > MAX_TEXT_WIDTH) {
+        primarySize = Math.max(12, Math.floor(MAX_TEXT_WIDTH / (CONFIG.t1.length * 0.58)));
+      }
     }
-  }
 
-  const pos1 = getTextAnchor(CONFIG.align1);
-  const pos2 = getTextAnchor(CONFIG.align2);
-  const y1 = CONFIG.t2 ? (HEIGHT / 2) - 12 : (HEIGHT / 2);
-  const y2 = y1 + (primarySize / 2) + 18;
+    const pos1 = getTextAnchor(CONFIG.align1);
+    const pos2 = getTextAnchor(CONFIG.align2);
+    const y1 = CONFIG.t2 ? (HEIGHT / 2) - 12 : (HEIGHT / 2);
+    const y2 = y1 + (primarySize / 2) + 18;
 
-  const text1SVG = CONFIG.t1
-    ? `<text x="${pos1.x}" y="${y1}" fill="${CONFIG.color1}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${primarySize}px" text-anchor="${pos1.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t1)}</text>`
-    : '';
+    const text1SVG = CONFIG.t1
+      ? `<text x="${pos1.x}" y="${y1}" fill="${CONFIG.color1}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${primarySize}px" text-anchor="${pos1.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t1)}</text>`
+      : '';
 
-  const text2SVG = CONFIG.t2
-    ? `<text x="${pos2.x}" y="${y2}" fill="${CONFIG.color2}" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="16px" text-anchor="${pos2.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t2)}</text>`
-    : '';
+    const text2SVG = CONFIG.t2
+      ? `<text x="${pos2.x}" y="${y2}" fill="${CONFIG.color2}" font-family="Arial, Helvetica, sans-serif" font-weight="normal" font-size="16px" text-anchor="${pos2.anchor}" dominant-baseline="middle" filter="url(#shadow)">${escapeXML(CONFIG.t2)}</text>`
+      : '';
 
-  // NAMESPACE OFICIAL OBLIGATORIO: http://w3.org
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://w3.org">
   <defs>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -134,8 +134,12 @@ module.exports = function handler(req, res) {
   ${text2SVG}
 </svg>`;
 
-  res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-  res.status(200).send(svg);
-}
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.status(200).send(svg);
+  } catch (err) {
+    res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.send('Error en banner.js: ' + err.message);
+  }
+};
