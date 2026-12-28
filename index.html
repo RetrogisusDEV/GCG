@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador Cover Para Github</title>
+  <title>Generador de Banner SVG Animado para README.md</title>
   <style>
     :root {
       --bg: #0a0a0a;
@@ -15,10 +15,7 @@
       --accent: #ffffff;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 
     body {
       margin: 0;
@@ -37,11 +34,7 @@
       gap: 24px;
     }
 
-    @media (max-width: 860px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel);
@@ -50,11 +43,7 @@
       padding: 20px;
     }
 
-    h1 {
-      font-size: 1.2rem;
-      margin: 0 0 16px 0;
-    }
-
+    h1 { font-size: 1.2rem; margin: 0 0 16px 0; }
     h2 {
       font-size: 0.85rem;
       color: var(--muted);
@@ -63,28 +52,11 @@
       margin: 18px 0 10px 0;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    label { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    input[type="text"],
-    select {
+    input[type="text"], select {
       background: var(--subpanel);
       border: 1px solid var(--border);
       color: var(--text);
@@ -93,11 +65,7 @@
       font-size: 0.9rem;
     }
 
-    input[type="range"] {
-      accent-color: var(--accent);
-      cursor: pointer;
-      margin-top: 6px;
-    }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; margin-top: 6px; }
 
     .color-row {
       display: flex;
@@ -109,38 +77,11 @@
       border-radius: 6px;
     }
 
-    input[type="color"] {
-      border: none;
-      width: 28px;
-      height: 28px;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
+    input[type="color"] { border: none; width: 28px; height: 28px; background: transparent; cursor: pointer; padding: 0; }
+    .color-hex { font-family: monospace; font-size: 0.85rem; color: var(--muted); }
 
-    .color-hex {
-      font-family: monospace;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .text-block {
-      background: #101010;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .text-block-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .text-block { background: #101010; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .text-block-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.82rem; font-weight: 600; }
 
     .btn-remove {
       background: transparent;
@@ -150,11 +91,6 @@
       border-radius: 4px;
       font-size: 0.75rem;
       cursor: pointer;
-      width: auto;
-    }
-
-    .btn-remove:hover {
-      background: #2a1212;
     }
 
     .btn-add {
@@ -166,31 +102,14 @@
       font-size: 0.85rem;
       cursor: pointer;
       width: 100%;
-      margin-bottom: 8px;
     }
 
-    .btn-add:hover {
-      border-color: var(--accent);
-    }
+    .btn-add:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-add:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .preview-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      height: fit-content;
-      position: sticky;
-      top: 24px;
-    }
-
+    .preview-box { display: flex; flex-direction: column; align-items: center; gap: 14px; height: fit-content; position: sticky; top: 24px; }
     .svg-frame {
       width: 100%;
-      min-height: 240px;
+      min-height: 120px;
       border: 1px solid var(--border);
       background: #050505;
       display: flex;
@@ -201,25 +120,11 @@
       border-radius: 6px;
     }
 
-    .svg-frame img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-    }
+    .svg-frame img { max-width: 100%; height: auto; display: block; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6); }
 
-    .status-badge {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .status-badge.err {
-      color: #f87171;
-    }
-
-    .status-badge.ok {
-      color: #4ade80;
-    }
+    .status-badge { font-size: 0.78rem; color: var(--muted); }
+    .status-badge.err { color: #f87171; }
+    .status-badge.ok { color: #4ade80; }
 
     textarea {
       width: 100%;
@@ -243,20 +148,12 @@
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
 
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
-
-    .btn-primary.copied {
-      background: #4ade80;
-    }
+    .btn-primary.copied { background: #4ade80; }
   </style>
 </head>
 <body>
-
   <div class="container">
     <div class="card">
       <h1 id="main-title">Configurar Banner SVG (320×240)</h1>
@@ -270,6 +167,7 @@
             <option value="16:9">16:9 (480×270)</option>
             <option value="21:9">21:9 (630×270)</option>
             <option value="3:1">3:1 (600×200 - GitHub)</option>
+            <option value="8:1">8:1 (800×100 - Separador)</option>
             <option value="1:1">1:1 (320×320)</option>
             <option value="16:10">16:10 (384×240)</option>
           </select>
@@ -318,7 +216,7 @@
         </div>
       </div>
 
-      <h2>Colores del Fondo (2 Tonos)</h2>
+      <h2>Colores y Borde (Stroke)</h2>
       <div class="grid-2">
         <div class="field">
           <label for="bgBlack">Tono 1 (Oscuro)</label>
@@ -336,6 +234,28 @@
         </div>
       </div>
 
+      <div class="grid-2">
+        <div class="field">
+          <label for="strokeMode">Modo de borde</label>
+          <select id="strokeMode">
+            <option value="auto" selected>Automático (contraste)</option>
+            <option value="custom">Color personalizado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="strokeWidth">Grosor borde <span id="strokeWidth-val">1.0px</span></label>
+          <input type="range" id="strokeWidth" min="0" max="6" step="0.5" value="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="strokeColor">Color del borde (modo custom)</label>
+        <div class="color-row">
+          <input type="color" id="strokeColor" value="#4a4a4a">
+          <span class="color-hex" id="hex-strokeColor">#4a4a4a</span>
+        </div>
+      </div>
+
       <h2>Textos (De 2 a 5 líneas)</h2>
       <div id="texts-container"></div>
       <button type="button" id="add-text-btn" class="btn-add">+ Agregar otro texto (2/5)</button>
@@ -346,16 +266,13 @@
         <h2 style="margin:0">Vista Previa</h2>
         <span id="status" class="status-badge">Cargando...</span>
       </div>
-
       <div class="svg-frame">
         <img id="preview-img" width="320" height="240" alt="Vista previa SVG">
       </div>
-
       <div style="width:100%" class="field">
         <label for="md-output">Código listo para README.md</label>
         <textarea id="md-output" readonly></textarea>
       </div>
-
       <button type="button" id="copy-btn" class="btn-primary">Copiar Markdown</button>
     </div>
   </div>
@@ -366,11 +283,15 @@
       '16:9':  { width: 480, height: 270 },
       '21:9':  { width: 630, height: 270 },
       '3:1':   { width: 600, height: 200 },
+      '8:1':   { width: 800, height: 100 },
       '1:1':   { width: 320, height: 320 },
       '16:10': { width: 384, height: 240 }
     };
 
-    const baseFields = ['ar', 'pattern', 'moveSpeed', 'rotSpeed', 'shapeDir', 'moveDir', 'bgBlack', 'bgGray'];
+    const baseFields = [
+      'ar', 'pattern', 'moveSpeed', 'rotSpeed', 'shapeDir', 'moveDir',
+      'bgBlack', 'bgGray', 'strokeMode', 'strokeWidth', 'strokeColor'
+    ];
 
     const previewImg = document.getElementById('preview-img');
     const mdOutput = document.getElementById('md-output');
@@ -378,6 +299,7 @@
     const statusEl = document.getElementById('status');
     const moveSpeedValEl = document.getElementById('moveSpeed-val');
     const rotSpeedValEl = document.getElementById('rotSpeed-val');
+    const strokeWidthValEl = document.getElementById('strokeWidth-val');
     const mainTitleEl = document.getElementById('main-title');
     const textsContainer = document.getElementById('texts-container');
     const addTextBtn = document.getElementById('add-text-btn');
@@ -386,107 +308,67 @@
       { text: 'TÍTULO PRINCIPAL', align: 'center', color: '#ffffff' },
       { text: 'Subtítulo secundario', align: 'center', color: '#d4d4d4' }
     ];
-
     let timer;
 
-    function scheduleUpdate() {
-      clearTimeout(timer);
-      timer = setTimeout(updateBanner, 180);
-    }
+    const scheduleUpdate = () => { clearTimeout(timer); timer = setTimeout(updateBanner, 180); };
 
     function encodeData(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let binString = '';
-      for (let i = 0; i < bytes.length; i++) {
-        binString += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binString).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      const bin = Array.from(bytes, b => String.fromCharCode(b)).join('');
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
     function renderTextInputs() {
       textsContainer.replaceChildren();
-
       textItems.forEach((item, index) => {
         const block = document.createElement('div');
         block.className = 'text-block';
 
         const header = document.createElement('div');
         header.className = 'text-block-header';
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = index === 0 ? 'Texto 1 (Principal)' : `Texto ${index + 1}`;
-        header.appendChild(titleSpan);
+        header.appendChild(Object.assign(document.createElement('span'), {
+          textContent: index === 0 ? 'Texto 1 (Principal)' : `Texto ${index + 1}`
+        }));
 
         if (textItems.length > 2) {
-          const rmBtn = document.createElement('button');
-          rmBtn.type = 'button';
-          rmBtn.className = 'btn-remove';
-          rmBtn.textContent = 'Eliminar';
-          rmBtn.addEventListener('click', () => {
-            textItems.splice(index, 1);
-            renderTextInputs();
-            scheduleUpdate();
+          const rm = Object.assign(document.createElement('button'), {
+            type: 'button', className: 'btn-remove', textContent: 'Eliminar'
           });
-          header.appendChild(rmBtn);
+          rm.addEventListener('click', () => { textItems.splice(index, 1); renderTextInputs(); scheduleUpdate(); });
+          header.appendChild(rm);
         }
 
         const inputField = document.createElement('div');
         inputField.className = 'field';
-        const textInput = document.createElement('input');
-        textInput.type = 'text';
-        textInput.value = item.text;
-        textInput.maxLength = 80;
-        textInput.placeholder = 'Escribe aquí...';
-        textInput.addEventListener('input', (e) => {
-          textItems[index].text = e.target.value;
-          scheduleUpdate();
+        const input = Object.assign(document.createElement('input'), {
+          type: 'text', value: item.text, maxLength: 80, placeholder: 'Escribe aquí...'
         });
-        inputField.appendChild(textInput);
+        input.addEventListener('input', e => { item.text = e.target.value; scheduleUpdate(); });
+        inputField.appendChild(input);
 
         const grid = document.createElement('div');
         grid.className = 'grid-2';
 
         const alignField = document.createElement('div');
         alignField.className = 'field';
-        const alignLabel = document.createElement('label');
-        alignLabel.textContent = 'Alineación';
-        const alignSelect = document.createElement('select');
-        [
-          ['left', 'Izquierda (left)'],
-          ['center', 'Centro (center)'],
-          ['right', 'Derecha (right)']
-        ].forEach(([val, label]) => {
-          const opt = document.createElement('option');
-          opt.value = val;
-          opt.textContent = label;
-          opt.selected = item.align === val;
-          alignSelect.appendChild(opt);
+        alignField.appendChild(Object.assign(document.createElement('label'), { textContent: 'Alineación' }));
+        const select = document.createElement('select');
+        [['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']].forEach(([v, l]) => {
+          select.appendChild(Object.assign(document.createElement('option'), { value: v, textContent: l, selected: item.align === v }));
         });
-        alignSelect.addEventListener('change', (e) => {
-          textItems[index].align = e.target.value;
-          scheduleUpdate();
-        });
-        alignField.append(alignLabel, alignSelect);
+        select.addEventListener('change', e => { item.align = e.target.value; scheduleUpdate(); });
+        alignField.appendChild(select);
 
         const colorField = document.createElement('div');
         colorField.className = 'field';
-        const colorLabel = document.createElement('label');
-        colorLabel.textContent = 'Color';
-        const colorRow = document.createElement('div');
-        colorRow.className = 'color-row';
-        const colorInput = document.createElement('input');
-        colorInput.type = 'color';
-        colorInput.value = item.color;
-        const hexSpan = document.createElement('span');
-        hexSpan.className = 'color-hex';
-        hexSpan.textContent = item.color;
-        colorInput.addEventListener('input', (e) => {
-          textItems[index].color = e.target.value;
-          hexSpan.textContent = e.target.value;
-          scheduleUpdate();
-        });
-        colorRow.append(colorInput, hexSpan);
-        colorField.append(colorLabel, colorRow);
+        colorField.appendChild(Object.assign(document.createElement('label'), { textContent: 'Color' }));
+        const row = document.createElement('div');
+        row.className = 'color-row';
+        const color = Object.assign(document.createElement('input'), { type: 'color', value: item.color });
+        const hex = Object.assign(document.createElement('span'), { className: 'color-hex', textContent: item.color });
+        color.addEventListener('input', e => { item.color = e.target.value; hex.textContent = e.target.value; scheduleUpdate(); });
+        row.append(color, hex);
+        colorField.appendChild(row);
 
         grid.append(alignField, colorField);
         block.append(header, inputField, grid);
@@ -494,40 +376,27 @@
       });
 
       addTextBtn.disabled = textItems.length >= 5;
-      addTextBtn.textContent = textItems.length >= 5
-        ? 'Límite alcanzado (5 textos)'
-        : `+ Agregar otro texto (${textItems.length}/5)`;
+      addTextBtn.textContent = textItems.length >= 5 ? 'Límite alcanzado (5 textos)' : `+ Agregar otro texto (${textItems.length}/5)`;
     }
 
     addTextBtn.addEventListener('click', () => {
       if (textItems.length < 5) {
-        textItems.push({
-          text: `Línea adicional ${textItems.length + 1}`,
-          align: 'center',
-          color: '#a3a3a3'
-        });
+        textItems.push({ text: `Línea adicional ${textItems.length + 1}`, align: 'center', color: '#a3a3a3' });
         renderTextInputs();
         scheduleUpdate();
       }
     });
 
-    previewImg.onload = () => {
-      statusEl.textContent = 'SVG activo';
-      statusEl.className = 'status-badge ok';
-    };
-
-    previewImg.onerror = () => {
-      statusEl.textContent = 'Error al cargar /api/banner';
-      statusEl.className = 'status-badge err';
-    };
+    previewImg.onload = () => { statusEl.textContent = 'SVG activo'; statusEl.className = 'status-badge ok'; };
+    previewImg.onerror = () => { statusEl.textContent = 'Error al cargar /api/banner'; statusEl.className = 'status-badge err'; };
 
     function updateBanner() {
       const config = {};
       baseFields.forEach(id => {
         const el = document.getElementById(id);
-        config[id] = (id === 'moveSpeed' || id === 'rotSpeed') ? parseFloat(el.value) : el.value;
-        const hexLabel = document.getElementById('hex-' + id);
-        if (hexLabel) hexLabel.textContent = el.value;
+        config[id] = (id === 'moveSpeed' || id === 'rotSpeed' || id === 'strokeWidth') ? parseFloat(el.value) : el.value;
+        const hex = document.getElementById('hex-' + id);
+        if (hex) hex.textContent = el.value;
       });
 
       const dims = AR_DIMENSIONS[config.ar] || AR_DIMENSIONS['4:3'];
@@ -536,43 +405,29 @@
       mainTitleEl.textContent = `Configurar Banner SVG (${dims.width}×${dims.height})`;
       moveSpeedValEl.textContent = config.moveSpeed.toFixed(1) + 'x';
       rotSpeedValEl.textContent = config.rotSpeed.toFixed(1) + 'x';
+      strokeWidthValEl.textContent = config.strokeWidth.toFixed(1) + 'px';
 
       config.texts = textItems;
-
-      const encoded = encodeData(config);
       const baseOrigin = window.location.origin === 'null' ? '' : window.location.origin;
-      const svgUrl = `${baseOrigin}/api/banner?data=${encoded}`;
+      const svgUrl = `${baseOrigin}/api/banner?data=${encodeData(config)}`;
 
       statusEl.textContent = 'Actualizando...';
       statusEl.className = 'status-badge';
       previewImg.src = svgUrl;
-
-      const altText = (textItems[0] && textItems[0].text) ? textItems[0].text : 'Banner';
-      mdOutput.value = `![${altText}](${svgUrl})`;
+      mdOutput.value = `![${textItems[0]?.text || 'Banner'}](${svgUrl})`;
     }
 
-    baseFields.forEach(id => {
-      document.getElementById(id).addEventListener('input', scheduleUpdate);
-    });
-
+    baseFields.forEach(id => document.getElementById(id).addEventListener('input', scheduleUpdate));
     copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(mdOutput.value);
-      } catch (e) {
-        mdOutput.select();
-        document.execCommand('copy');
-      }
+      try { await navigator.clipboard.writeText(mdOutput.value); }
+      catch { mdOutput.select(); document.execCommand('copy'); }
       copyBtn.textContent = '¡Copiado al portapapeles!';
       copyBtn.classList.add('copied');
-      setTimeout(() => {
-        copyBtn.textContent = 'Copiar Markdown';
-        copyBtn.classList.remove('copied');
-      }, 2000);
+      setTimeout(() => { copyBtn.textContent = 'Copiar Markdown'; copyBtn.classList.remove('copied'); }, 2000);
     });
 
     renderTextInputs();
     updateBanner();
   </script>
-
 </body>
 </html>
